@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Блокнот — itspage</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cstyle%3Epath%7Bstroke:%230d0d0d%7D@media(prefers-color-scheme:dark)%7Bpath%7Bstroke:%23ffffff%7D%7D%3C/style%3E%3Cpath d='M5 25c3-12 15-20 26-12s5 23-6 23S1 37 5 25Zm7-2c2-7 9-10 15-5s2 13-4 13-14-1-11-8Zm6-1c3-4 8-1 6 3s-8 1-6-3Z' fill='none' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <script>
+    try {
+      var t = localStorage.getItem('itspage.theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body class="app-body">
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="logo" viewBox="0 0 42 42"><path d="M5 25c3-12 15-20 26-12s5 23-6 23S1 37 5 25Zm7-2c2-7 9-10 15-5s2 13-4 13-14-1-11-8Zm6-1c3-4 8-1 6 3s-8 1-6-3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app" data-view="list" data-mode="normal">
+
+    <!-- ============ ПАНЕЛЬ: разделы, закреплённые теги, настройки ============ -->
+    <aside class="rail" id="rail" aria-label="Панель">
+      <button type="button" class="rail-logo" id="railLogo" aria-label="Все заметки" data-i18n-aria="rail.home" data-i18n-title="rail.home" title="Все заметки">
+        <svg class="logo-mark" viewBox="0 0 42 42" aria-hidden="true"><use href="#logo"/></svg>
+      </button>
+
+      <nav class="rail-nav" aria-label="Разделы" data-i18n-aria="rail.sections">
+        <button class="rail-btn is-active" id="navNotes" type="button" data-nav="notes">
+          <span class="rail-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span>
+          <span class="rail-lbl" data-i18n="rail.notes">Заметки</span>
+        </button>
+
+        <button class="rail-btn" id="navArchive" type="button" data-nav="archive">
+          <span class="rail-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></span>
+          <span class="rail-lbl" data-i18n="rail.archive">Архив</span>
+        </button>
+
+        <button class="rail-btn" id="navTrash" type="button" data-nav="trash">
+          <span class="rail-ico">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+            <span class="rail-badge" id="trashDot" hidden></span>
+          </span>
+          <span class="rail-lbl" data-i18n="rail.trash">Корзина</span>
+        </button>
+      </nav>
+
+      <div class="rail-sep" id="railTagsSep" hidden></div>
+      <div class="rail-tags" id="railTags" hidden></div>
+
+      <span class="rail-grow"></span>
+
+      <button class="rail-btn" id="keyBtn" type="button">
+        <span class="rail-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg></span>
+        <span class="rail-lbl" data-i18n="rail.key">Ключ</span>
+      </button>
+
+      <button class="rail-btn" id="settingsBtn" type="button">
+        <span class="rail-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>
+        <span class="rail-lbl" data-i18n="rail.settings">Настройки</span>
+      </button>
+
+      <button class="rail-btn rail-collapse" id="railCollapse" type="button" aria-label="Скрыть боковую панель" data-i18n-aria="rail.toggle" data-i18n-title="rail.toggle" title="Скрыть боковую панель">
+        <span class="rail-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></span>
+        <span class="rail-lbl" data-i18n="rail.hide">Скрыть</span>
+      </button>
+    </aside>
+
+    <!-- ============ СПИСОК ЗАМЕТОК ============ -->
+    <section class="nb-list" id="nbList" aria-label="Заметки" data-i18n-aria="list.title">
+      <header class="nb-list-head">
+        <button class="icon-btn" id="railToggle" type="button" aria-label="Скрыть боковую панель" data-i18n-aria="rail.toggle" data-i18n-title="rail.toggle" title="Скрыть боковую панель" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
+        </button>
+        <h1 class="nb-list-title"><span class="nb-title-dot" id="listTitleDot" hidden></span><span id="listTitleText" data-i18n="list.title">Заметки</span> <span class="nb-count" id="noteCount">0</span></h1>
+
+        <button class="icon-btn" id="selectModeBtn" type="button" aria-pressed="false" aria-label="Выбрать" data-i18n-aria="list.select" data-i18n-title="list.select" title="Выбрать">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 12.2l2.1 2.1 4.4-4.6"/></svg>
+        </button>
+
+        <button class="icon-btn" id="sortBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Сортировка" data-i18n-aria="sort.aria" data-i18n-title="sort.aria" title="Сортировка">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+        </button>
+
+        <button class="icon-btn" id="emptyTrashBtn" type="button" hidden aria-label="Очистить корзину" data-i18n-aria="trash.empty" data-i18n-title="trash.empty" title="Очистить корзину">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+        </button>
+
+        <button class="icon-btn nb-new" id="newBtn2" type="button" aria-label="Новая заметка" data-i18n-aria="rail.newFull" data-i18n-title="rail.newFull" title="Новая заметка">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+
+      <!-- Поповер сортировки -->
+      <div class="sort-menu" id="sortMenu" aria-hidden="true" role="menu">
+        <button type="button" role="menuitemradio" data-sort="updated" aria-checked="true"><span data-i18n="sort.updated">По дате изменения</span><i class="sm-chk">✓</i></button>
+        <button type="button" role="menuitemradio" data-sort="created" aria-checked="false"><span data-i18n="sort.created">По дате создания</span><i class="sm-chk">✓</i></button>
+        <button type="button" role="menuitemradio" data-sort="title" aria-checked="false"><span data-i18n="sort.title">По названию (А–Я)</span><i class="sm-chk">✓</i></button>
+        <button type="button" role="menuitemradio" data-sort="color" aria-checked="false"><span data-i18n="sort.color">По цвету / тегам</span><i class="sm-chk">✓</i></button>
+      </div>
+
+      <div class="nb-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+        <input id="search" type="search" placeholder="Поиск по заметкам" data-i18n-ph="list.search" aria-label="Поиск по заметкам" data-i18n-aria="list.search" autocomplete="off">
+      </div>
+
+      <div class="tag-filters" id="tagFilters" hidden aria-label="Фильтр по тегам" data-i18n-aria="tags.filterAria"></div>
+
+      <ul class="nb-items" id="noteList"></ul>
+
+      <!-- Док для перетаскивания, когда боковая панель скрыта -->
+      <div class="dnd-dock" id="dndDock" hidden></div>
+
+      <!-- Панель массовых действий -->
+      <div class="bulk-bar" id="bulkBar" hidden>
+        <div class="bulk-top">
+          <label class="bulk-all">
+            <input type="checkbox" id="bulkAll">
+            <span class="chk-box" aria-hidden="true"></span>
+            <span data-i18n="bulk.all">Все</span>
+          </label>
+          <span class="bulk-count" id="bulkCount"></span>
+          <button class="bulk-done" id="bulkDone" type="button" data-i18n="bulk.done">Готово</button>
+        </div>
+        <div class="bulk-actions" id="bulkActions"></div>
+      </div>
+    </section>
+
+    <!-- ============ РЕДАКТОР ============ -->
+    <section class="nb-ed" id="nbEd" aria-label="Редактор" data-i18n-aria="ed.aria">
+      <div class="ed-main" id="edMain" hidden>
+        <header class="ed-bar">
+          <button class="icon-btn ed-back" id="backBtn" type="button" aria-label="К списку" data-i18n-aria="ed.back" data-i18n-title="ed.back" title="К списку">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="ed-crumbs">
+            <span class="ed-crumb" id="crumb"></span>
+          </div>
+          <span class="ed-save" id="saveState" aria-live="polite"><svg class="save-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span class="save-txt"></span></span>
+          <button class="icon-btn" id="srcBtn" type="button" aria-pressed="false" aria-label="Markdown-код" data-i18n-aria="ed.source" data-i18n-title="ed.source" title="Markdown-код">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
+          </button>
+          <button class="icon-btn" id="focusBtn" type="button" aria-pressed="false" aria-label="Режим фокусировки" data-i18n-aria="ed.focus" data-i18n-title="ed.focus" title="Режим фокусировки">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+          </button>
+          <button class="icon-btn" id="edMoreBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Действия" data-i18n-aria="more.aria" data-i18n-title="more.aria" title="Действия">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>
+          </button>
+        </header>
+
+        <div class="ed-banner" id="statusBanner" hidden>
+          <span class="ed-banner-txt" id="bannerText"></span>
+          <div class="ed-banner-btns" id="bannerBtns"></div>
+        </div>
+
+        <div class="ed-scroll" id="edScroll">
+          <div class="ed-doc">
+            <input class="ed-title" id="noteTitle" type="text" placeholder="Без названия" data-i18n-ph="ed.titlePh" aria-label="Заголовок заметки" data-i18n-aria="ed.titleAria" autocomplete="off" spellcheck="true">
+            <p class="read-meta" id="readMeta" hidden></p>
+            <div class="note-tags" id="noteTags"></div>
+            <div class="ed-body prose" id="noteBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст заметки" data-i18n-aria="ed.bodyAria" spellcheck="true"></div>
+            <textarea class="ed-src" id="noteSrc" hidden spellcheck="false" aria-label="Markdown-код" data-i18n-aria="ed.source"></textarea>
+          </div>
+        </div>
+
+        <footer class="ed-foot">
+          <span class="ed-stats" id="stats"></span>
+          <span class="ed-hints" data-i18n-html="ed.hints"></span>
+        </footer>
+      </div>
+
+      <div class="ed-empty" id="edEmpty" hidden>
+        <div class="ed-empty-ico" id="emptyIco">
+          <svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true"><use href="#logo"/></svg>
+        </div>
+        <h2 id="emptyTitle" data-i18n="empty.title">Нет заметок</h2>
+        <p id="emptyText" data-i18n="empty.text">Создай первую — она сохранится только на этом устройстве.</p>
+        <button class="btn btn-primary" id="emptyNew" type="button" data-i18n="empty.cta">Создать заметку</button>
+      </div>
+    </section>
+
+    <div class="split" id="splitRail" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Ширина боковой панели" data-i18n-aria="split.rail" aria-valuemin="5" aria-valuemax="28" aria-valuenow="7"></div>
+    <div class="split" id="splitList" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Ширина списка заметок" data-i18n-aria="split.list" aria-valuemin="10" aria-valuemax="60" aria-valuenow="30"></div>
+
+    <button class="rail-expand" id="railExpand" type="button" aria-label="Показать боковую панель" data-i18n-aria="rail.toggleShow" data-i18n-title="rail.toggleShow" title="Показать боковую панель">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+    </button>
+
+    <button class="mode-exit" id="modeExit" type="button"></button>
+
+    <div class="rail-scrim" id="scrim" hidden></div>
+  </div>
+
+  <!-- ============ ЕДИНОЕ МЕНЮ ДЕЙСТВИЙ «•••» (поповер / bottom sheet) ============ -->
+  <div class="more-scrim" id="moreScrim" aria-hidden="true"></div>
+  <div class="more-menu" id="moreMenu" aria-hidden="true" role="menu" aria-label="Действия с заметкой" data-i18n-aria="more.aria">
+    <div class="more-sheet-head" id="moreSheetHead">
+      <span class="more-handle" aria-hidden="true"></span>
+      <div class="more-sheet-title" id="moreSheetTitle"></div>
+      <div class="more-sheet-meta" id="moreSheetMeta"></div>
+    </div>
+    <div class="more-items" id="moreItems"></div>
+  </div>
+
+  <!-- ============ ПОПОВЕР ВЫБОРА ТЕГОВ ============ -->
+  <div class="tag-picker" id="tagPicker" aria-hidden="true" role="dialog" aria-label="Выбор тегов" data-i18n-aria="tags.pickAria">
+    <div class="tp-head">
+      <strong id="tpTitle" data-i18n="tags.pickTitle">Теги</strong>
+      <button class="icon-btn" id="tpClose" type="button" aria-label="Закрыть" data-i18n-aria="set.close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tp-list" id="tpList"></div>
+    <form class="tp-quick" id="tpQuick">
+      <div class="tp-dots" id="tpDots"></div>
+      <div class="tp-row">
+        <input id="tpName" type="text" placeholder="Новый тег…" data-i18n-ph="tags.quickPh" aria-label="Название тега" data-i18n-aria="tags.nameAria" maxlength="32" autocomplete="off">
+        <button class="btn btn-primary btn-sm" type="submit" data-i18n="tags.addShort">+</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ============ ПОПОВЕР РЕДАКТИРОВАНИЯ ТЕГА ============ -->
+  <div class="tag-edit-pop" id="tagEditPop" aria-hidden="true" role="dialog" aria-label="Редактировать тег" data-i18n-aria="tags.editAria">
+    <span class="more-handle te-handle" aria-hidden="true"></span>
+    <form class="te-form" id="teForm">
+      <input class="te-name" id="teName" type="text" placeholder="Название тега (необязательно)" data-i18n-ph="tags.namePh" aria-label="Название тега" data-i18n-aria="tags.nameAria" maxlength="32" autocomplete="off">
+      <div class="tm-palette" id="tePalette" role="radiogroup" aria-label="Палитра цветов" data-i18n-aria="tags.paletteAria"></div>
+      <div class="tm-custom-row">
+        <label class="tm-color-pick">
+          <input type="color" id="teColorNative" value="#5b8def" aria-label="Свой цвет" data-i18n-aria="tags.customColor">
+          <span class="tm-swatch" id="teSwatch"></span>
+          <span data-i18n="tags.customColor">Свой цвет</span>
+        </label>
+        <input class="tm-hex" id="teHex" type="text" value="#5b8def" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX цвет">
+      </div>
+      <label class="te-pin-row">
+        <span class="te-pin-left">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M8 4h8l-1 6 3 3v2H6v-2l3-3z"/></svg>
+          <span data-i18n="tags.pinLabel">Закрепить в панели</span>
+        </span>
+        <input type="checkbox" id="tePinned">
+        <span class="sw" aria-hidden="true"></span>
+      </label>
+      <div class="more-sep" role="separator"></div>
+      <button class="more-item is-danger te-del" id="teDelete" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+        <span class="more-item-lbl" data-i18n="tags.delBtn">Удалить тег</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- ============ ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ============ -->
+  <dialog class="dialog dialog-confirm" id="confirmDialog" aria-labelledby="cfTitle">
+    <form method="dialog">
+      <h3 id="cfTitle"></h3>
+      <p id="cfText"></p>
+      <div class="dialog-actions">
+        <span class="grow"></span>
+        <button class="btn btn-soft btn-sm" type="submit" value="cancel" id="cfCancel" autofocus data-i18n="confirm.cancel">Отмена</button>
+        <button class="btn btn-primary btn-sm btn-danger" type="submit" value="ok" id="cfOk"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ НАСТРОЙКИ ============ -->
+  <dialog class="dialog dialog-settings" id="settingsDialog" aria-labelledby="setTitle">
+    <div class="set-head">
+      <h3 id="setTitle" data-i18n="set.title">Настройки</h3>
+      <button class="icon-btn" id="setClose" type="button" aria-label="Закрыть" data-i18n-aria="set.close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="set-row">
+      <div class="set-label" data-i18n="set.language">Язык</div>
+      <div class="chips" id="chipsLang" role="group">
+        <span class="chips-thumb" aria-hidden="true"></span>
+        <button type="button" class="chip" data-lang="ru" aria-pressed="false">Русский</button>
+        <button type="button" class="chip" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <div class="set-label" data-i18n="theme.label">Тема</div>
+      <div class="chips" id="chipsTheme" role="group">
+        <span class="chips-thumb" aria-hidden="true"></span>
+        <button type="button" class="chip" data-theme="auto" aria-pressed="false" data-i18n="theme.auto">Авто</button>
+        <button type="button" class="chip" data-theme="light" aria-pressed="false" data-i18n="theme.light">Светлая</button>
+        <button type="button" class="chip" data-theme="dark" aria-pressed="false" data-i18n="theme.dark">Тёмная</button>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <div class="set-label" data-i18n="set.fontSize">Размер текста</div>
+      <div class="chips" id="chipsFont" role="group">
+        <span class="chips-thumb" aria-hidden="true"></span>
+        <button type="button" class="chip" data-font="s" aria-pressed="false" data-i18n="set.fs">Мелкий</button>
+        <button type="button" class="chip" data-font="m" aria-pressed="false" data-i18n="set.fm">Средний</button>
+        <button type="button" class="chip" data-font="l" aria-pressed="false" data-i18n="set.fl">Крупный</button>
+      </div>
+    </div>
+
+    <div class="set-row set-col">
+      <div class="set-label" data-i18n="set.data">Данные</div>
+      <p class="set-hint" data-i18n="set.dataHint">Заметки хранятся только на этом устройстве, в браузере.</p>
+      <div class="set-actions">
+        <button class="btn btn-soft btn-sm" id="importBtn" type="button" data-i18n="set.import">Импортировать JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" multiple hidden>
+        <button class="btn btn-soft btn-sm" id="exportBtn" type="button" data-i18n="set.export">Экспортировать все заметки</button>
+        <button class="btn btn-soft btn-sm btn-danger-soft" id="wipeBtn" type="button" data-i18n="set.wipe">Удалить все заметки</button>
+      </div>
+    </div>
+
+    <div class="set-row set-col set-soon">
+      <div class="set-label"><span data-i18n="set.keyTitle">Вход по ключу</span> <span class="tag" data-i18n="set.soon">скоро</span></div>
+      <p class="set-hint" data-i18n="set.keyHint">Войти без почты и пароля — по ключу из 12 слов. Пока вход не нужен: блокнот открыт сразу.</p>
+    </div>
+  </dialog>
+
+  <div class="float-bar" id="floatBar" hidden role="toolbar" aria-label="Форматирование" data-i18n-aria="float.aria">
+    <button type="button" data-fb="b" title="Жирный" data-i18n-title="float.bold" data-i18n-aria="float.bold"><b>B</b></button>
+    <button type="button" data-fb="i" title="Курсив" data-i18n-title="float.italic" data-i18n-aria="float.italic"><i>I</i></button>
+    <button type="button" data-fb="h2" title="Заголовок" data-i18n-title="float.h2" data-i18n-aria="float.h2">H2</button>
+    <button type="button" data-fb="q" title="Цитата" data-i18n-title="float.quote" data-i18n-aria="float.quote">❝</button>
+    <button type="button" data-fb="code" title="Код" data-i18n-title="float.code" data-i18n-aria="float.code"><code>&lt;/&gt;</code></button>
+  </div>
+
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button class="toast-act" id="toastAct" type="button" hidden></button>
+  </div>
+
+  <script src="md.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
